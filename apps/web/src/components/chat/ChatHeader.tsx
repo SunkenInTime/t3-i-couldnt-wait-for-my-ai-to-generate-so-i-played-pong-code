@@ -7,6 +7,7 @@ import {
 import { memo } from "react";
 import GitActionsControl from "../GitActionsControl";
 import { DiffIcon, TerminalSquareIcon } from "lucide-react";
+import { PongToggleButton } from "../PongToggleButton";
 import { Badge } from "../ui/badge";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import ProjectScriptsControl, { type NewProjectScriptInput } from "../ProjectScriptsControl";
@@ -30,10 +31,12 @@ interface ChatHeaderProps {
   diffToggleShortcutLabel: string | null;
   gitCwd: string | null;
   diffOpen: boolean;
+  pongEnabled: boolean;
   onRunProjectScript: (script: ProjectScript) => void;
   onAddProjectScript: (input: NewProjectScriptInput) => Promise<void>;
   onUpdateProjectScript: (scriptId: string, input: NewProjectScriptInput) => Promise<void>;
   onDeleteProjectScript: (scriptId: string) => Promise<void>;
+  onTogglePong: (pressed: boolean) => void;
   onToggleTerminal: () => void;
   onToggleDiff: () => void;
 }
@@ -54,10 +57,12 @@ export const ChatHeader = memo(function ChatHeader({
   diffToggleShortcutLabel,
   gitCwd,
   diffOpen,
+  pongEnabled,
   onRunProjectScript,
   onAddProjectScript,
   onUpdateProjectScript,
   onDeleteProjectScript,
+  onTogglePong,
   onToggleTerminal,
   onToggleDiff,
 }: ChatHeaderProps) {
@@ -102,6 +107,12 @@ export const ChatHeader = memo(function ChatHeader({
           />
         )}
         {activeProjectName && <GitActionsControl gitCwd={gitCwd} activeThreadId={activeThreadId} />}
+        <PongToggleButton
+          className="shrink-0"
+          onPressedChange={onTogglePong}
+          pressed={pongEnabled}
+          tooltipSide="bottom"
+        />
         <Tooltip>
           <TooltipTrigger
             render={

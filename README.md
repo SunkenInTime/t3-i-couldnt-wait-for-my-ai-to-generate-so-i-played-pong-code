@@ -1,6 +1,10 @@
-# T3 Code
+# T3: I couldn't wait for my AI to generate, so I played Pong Code
 
-T3 Code is a minimal web GUI for coding agents (currently Codex and Claude, more coming soon).
+You can call it **T3 Code** when you need something shorter.
+
+If you're here for T3, same. I got impatient waiting for my AI to spit something out, so I ended up here instead. It's basically this repo with a ping pong game baked in, plus [Pretext](https://github.com/chenglou/pretext), the revolutionary text rendering library, and we're pretending that combo will reshape computing. It's a joke project. Don't take the marketing angle seriously.
+
+Under the hood it's still a minimal web GUI for coding agents (Codex and Claude for now, more maybe later).
 
 ## How to use
 

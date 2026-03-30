@@ -120,6 +120,7 @@ import {
   useThreadJumpHintVisibility,
 } from "./Sidebar.logic";
 import { SidebarPongLabel } from "./sidebar/SidebarPongLabel";
+import { PongToggleButton } from "./PongToggleButton";
 import { SidebarPongViewport } from "./sidebar/SidebarPongViewport";
 import { SidebarUpdatePill } from "./sidebar/SidebarUpdatePill";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -393,6 +394,7 @@ export default function Sidebar() {
     ...serverConfigQueryOptions(),
     select: (config) => config.keybindings,
   });
+  const [sidebarPongEnabled, setSidebarPongEnabled] = useState(false);
   const [addingProject, setAddingProject] = useState(false);
   const [newCwd, setNewCwd] = useState("");
   const [isPickingFolder, setIsPickingFolder] = useState(false);
@@ -1887,7 +1889,7 @@ export default function Sidebar() {
         <SettingsSidebarNav pathname={pathname} />
       ) : (
         <>
-          <SidebarPongViewport>
+          <SidebarPongViewport enabled={sidebarPongEnabled}>
             <SidebarContent className="gap-0">
               {showArm64IntelBuildWarning && arm64IntelBuildWarningDescription ? (
                 <SidebarGroup className="px-2 pt-2 pb-0">
@@ -2072,6 +2074,17 @@ export default function Sidebar() {
           <SidebarFooter className="p-2">
             <SidebarUpdatePill />
             <SidebarMenu>
+              <SidebarMenuItem>
+                <PongToggleButton
+                  className="w-full justify-start px-2 py-1.5 text-muted-foreground/70 hover:text-foreground data-pressed:text-foreground"
+                  onPressedChange={(pressed) => {
+                    setSidebarPongEnabled(pressed);
+                  }}
+                  pressed={sidebarPongEnabled}
+                  size="sm"
+                  tooltipSide="top"
+                />
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   size="sm"

@@ -73,7 +73,7 @@ export function PongText({
   }, []);
 
   const projection = useMemo(() => {
-    if (!fontsReady || width <= 0) {
+    if (!enabled || !fontsReady || width <= 0) {
       return null;
     }
 
@@ -88,11 +88,9 @@ export function PongText({
     }
 
     const rect = label.getBoundingClientRect();
-    const localObstacles = enabled
-      ? obstacles
-          .map((obstacle) => projectSidebarPongObstacleToLocal(obstacle, viewportRect, rect))
-          .filter((obstacle) => obstacle !== null)
-      : [];
+    const localObstacles = obstacles
+      .map((obstacle) => projectSidebarPongObstacleToLocal(obstacle, viewportRect, rect))
+      .filter((obstacle) => obstacle !== null);
 
     const prepared = prepareSidebarPongText(text, font);
     return layoutSidebarPongText({

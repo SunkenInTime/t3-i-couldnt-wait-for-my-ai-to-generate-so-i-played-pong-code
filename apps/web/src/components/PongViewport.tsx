@@ -51,10 +51,9 @@ function PongViewportOverlay({ snapshot }: { snapshot: SidebarPongSnapshot }) {
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-      <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border/25 [mask-image:linear-gradient(to_bottom,transparent,white_16%,white_84%,transparent)]" />
       {aiPaddle.kind === "rect" ? (
         <div
-          className="absolute rounded-full border border-sky-300/45 bg-sky-400/14 shadow-[0_0_20px_rgba(56,189,248,0.12)]"
+          className="absolute rounded-md border-2 border-amber-950/55 bg-warning shadow-md shadow-amber-900/15 dark:border-amber-100/65 dark:shadow-amber-500/20"
           style={{
             height: aiPaddle.height,
             transform: `translate(${aiPaddle.x}px, ${aiPaddle.y}px)`,
@@ -64,7 +63,7 @@ function PongViewportOverlay({ snapshot }: { snapshot: SidebarPongSnapshot }) {
       ) : null}
       {playerPaddle.kind === "rect" ? (
         <div
-          className="absolute rounded-full border border-violet-300/45 bg-violet-400/16 shadow-[0_0_22px_rgba(167,139,250,0.14)]"
+          className="absolute rounded-md border-2 border-primary-foreground/60 bg-primary shadow-sm shadow-black/20 dark:border-primary-foreground/70 dark:shadow-black/45"
           style={{
             height: playerPaddle.height,
             transform: `translate(${playerPaddle.x}px, ${playerPaddle.y}px)`,
@@ -74,7 +73,7 @@ function PongViewportOverlay({ snapshot }: { snapshot: SidebarPongSnapshot }) {
       ) : null}
       {ball.kind === "circle" ? (
         <div
-          className="absolute rounded-full border border-amber-300/55 bg-amber-300/28 shadow-[0_0_26px_rgba(252,211,77,0.24)]"
+          className="absolute rounded-full border-2 border-primary-foreground/70 bg-primary shadow-md ring-2 ring-primary-foreground/45 dark:border-primary-foreground/80 dark:ring-primary-foreground/55"
           style={{
             height: ball.radius * 2,
             transform: `translate(${ball.x - ball.radius}px, ${ball.y - ball.radius}px)`,
