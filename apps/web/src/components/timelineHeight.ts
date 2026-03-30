@@ -16,6 +16,8 @@ const USER_MONO_AVG_CHAR_WIDTH_PX = 8.4;
 const ASSISTANT_AVG_CHAR_WIDTH_PX = 7.2;
 const MIN_USER_CHARS_PER_LINE = 4;
 const MIN_ASSISTANT_CHARS_PER_LINE = 20;
+// Reserve one extra line for obstacle detours while Pong crosses assistant text.
+const ASSISTANT_PONG_HEIGHT_BUFFER_PX = LINE_HEIGHT_PX;
 
 interface TimelineMessageHeightInput {
   role: "user" | "assistant" | "system";
@@ -73,7 +75,9 @@ export function estimateTimelineMessageHeight(
   if (message.role === "assistant") {
     const charsPerLine = estimateCharsPerLineForAssistant(layout.timelineWidthPx);
     const estimatedLines = estimateWrappedLineCount(message.text, charsPerLine);
-    return ASSISTANT_BASE_HEIGHT_PX + estimatedLines * LINE_HEIGHT_PX;
+    return (
+      ASSISTANT_BASE_HEIGHT_PX + estimatedLines * LINE_HEIGHT_PX + ASSISTANT_PONG_HEIGHT_BUFFER_PX
+    );
   }
 
   if (message.role === "user") {
@@ -99,5 +103,7 @@ export function estimateTimelineMessageHeight(
   // explicit branch in case they are present in timeline data.
   const charsPerLine = estimateCharsPerLineForAssistant(layout.timelineWidthPx);
   const estimatedLines = estimateWrappedLineCount(message.text, charsPerLine);
-  return ASSISTANT_BASE_HEIGHT_PX + estimatedLines * LINE_HEIGHT_PX;
+  return (
+    ASSISTANT_BASE_HEIGHT_PX + estimatedLines * LINE_HEIGHT_PX + ASSISTANT_PONG_HEIGHT_BUFFER_PX
+  );
 }

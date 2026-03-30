@@ -18,7 +18,6 @@ import { deriveTimelineEntries, formatElapsed } from "../../session-logic";
 import { AUTO_SCROLL_BOTTOM_THRESHOLD_PX } from "../../chat-scroll";
 import { type TurnDiffSummary } from "../../types";
 import { summarizeTurnDiffStats } from "../../lib/turnDiffTree";
-import ChatMarkdown from "../ChatMarkdown";
 import {
   BotIcon,
   CheckIcon,
@@ -55,9 +54,12 @@ import {
   formatInlineTerminalContextLabel,
   textContainsInlineTerminalContextLabels,
 } from "./userMessageTerminalContexts";
+import { PongText } from "../PongText";
 
 const MAX_VISIBLE_WORK_LOG_ENTRIES = 6;
 const ALWAYS_UNVIRTUALIZED_TAIL_ROWS = 8;
+const CHAT_PONG_MESSAGE_FONT = `400 14px "DM Sans"`;
+const CHAT_PONG_TEXT_LINE_HEIGHT = 22;
 
 interface MessagesTimelineProps {
   hasMessages: boolean;
@@ -454,10 +456,12 @@ export const MessagesTimeline = memo(function MessagesTimeline({
                 </div>
               )}
               <div className="min-w-0 px-1 py-0.5">
-                <ChatMarkdown
+                <PongText
+                  className="w-full text-sm text-foreground/80"
+                  font={CHAT_PONG_MESSAGE_FONT}
+                  lineHeight={CHAT_PONG_TEXT_LINE_HEIGHT}
+                  minHeight={CHAT_PONG_TEXT_LINE_HEIGHT}
                   text={messageText}
-                  cwd={markdownCwd}
-                  isStreaming={Boolean(row.message.streaming)}
                 />
                 {(() => {
                   const turnSummary = turnDiffSummaryByAssistantMessageId.get(row.message.id);

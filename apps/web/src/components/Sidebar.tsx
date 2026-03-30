@@ -119,6 +119,8 @@ import {
   sortThreadsForSidebar,
   useThreadJumpHintVisibility,
 } from "./Sidebar.logic";
+import { SidebarPongLabel } from "./sidebar/SidebarPongLabel";
+import { SidebarPongViewport } from "./sidebar/SidebarPongViewport";
 import { SidebarUpdatePill } from "./sidebar/SidebarUpdatePill";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useSettings, useUpdateSettings } from "~/hooks/useSettings";
@@ -138,6 +140,9 @@ const SIDEBAR_LIST_ANIMATION_OPTIONS = {
   duration: 180,
   easing: "ease-out",
 } as const;
+const SIDEBAR_TEXT_LINE_HEIGHT = 16;
+const SIDEBAR_THREAD_TITLE_FONT = `400 12px "DM Sans"`;
+const SIDEBAR_PROJECT_TITLE_FONT = `500 12px "DM Sans"`;
 interface TerminalStatusIndicator {
   label: "Terminal process running";
   colorClass: string;
@@ -1305,7 +1310,7 @@ export default function Sidebar() {
             className={`${resolveThreadRowClassName({
               isActive,
               isSelected,
-            })} relative isolate`}
+            })} relative isolate h-auto min-h-7 items-start py-1`}
             onClick={(event) => {
               handleThreadClick(event, thread.id, orderedProjectThreadIds);
             }}
@@ -1332,7 +1337,7 @@ export default function Sidebar() {
               }
             }}
           >
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
+            <div className="flex min-w-0 flex-1 items-start gap-1.5 text-left">
               {prStatus && (
                 <Tooltip>
                   <TooltipTrigger
@@ -1340,7 +1345,7 @@ export default function Sidebar() {
                       <button
                         type="button"
                         aria-label={prStatus.tooltip}
-                        className={`inline-flex items-center justify-center ${prStatus.colorClass} cursor-pointer rounded-sm outline-hidden focus-visible:ring-1 focus-visible:ring-ring`}
+                        className={`mt-0.5 inline-flex items-center justify-center ${prStatus.colorClass} cursor-pointer rounded-sm outline-hidden focus-visible:ring-1 focus-visible:ring-ring`}
                         onClick={(event) => {
                           openPrLink(event, prStatus.url);
                         }}
@@ -1352,7 +1357,11 @@ export default function Sidebar() {
                   <TooltipPopup side="top">{prStatus.tooltip}</TooltipPopup>
                 </Tooltip>
               )}
-              {threadStatus && <ThreadStatusLabel status={threadStatus} />}
+              {threadStatus && (
+                <span className="mt-0.5 shrink-0">
+                  <ThreadStatusLabel status={threadStatus} />
+                </span>
+              )}
               {renamingThreadId === thread.id ? (
                 <input
                   ref={(el) => {
@@ -1385,10 +1394,16 @@ export default function Sidebar() {
                   onClick={(e) => e.stopPropagation()}
                 />
               ) : (
-                <span className="min-w-0 flex-1 truncate text-xs">{thread.title}</span>
+                <SidebarPongLabel
+                  className="min-w-0 flex-1 text-xs"
+                  font={SIDEBAR_THREAD_TITLE_FONT}
+                  lineHeight={SIDEBAR_TEXT_LINE_HEIGHT}
+                  minHeight={SIDEBAR_TEXT_LINE_HEIGHT}
+                  text={thread.title}
+                />
               )}
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-start gap-1.5 pt-0.5">
               {terminalStatus && (
                 <span
                   role="img"
@@ -1516,7 +1531,7 @@ export default function Sidebar() {
           <SidebarMenuButton
             ref={isManualProjectSorting ? dragHandleProps?.setActivatorNodeRef : undefined}
             size="sm"
-            className={`gap-2 px-2 py-1.5 text-left hover:bg-accent group-hover/project-header:bg-accent group-hover/project-header:text-sidebar-accent-foreground ${
+            className={`h-auto min-h-8 items-start gap-2 px-2 py-1.5 text-left hover:bg-accent group-hover/project-header:bg-accent group-hover/project-header:text-sidebar-accent-foreground ${
               isManualProjectSorting ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
             }`}
             {...(isManualProjectSorting && dragHandleProps ? dragHandleProps.attributes : {})}
@@ -1537,7 +1552,7 @@ export default function Sidebar() {
               <span
                 aria-hidden="true"
                 title={projectStatus.label}
-                className={`-ml-0.5 relative inline-flex size-3.5 shrink-0 items-center justify-center ${projectStatus.colorClass}`}
+                className={`-ml-0.5 mt-0.5 relative inline-flex size-3.5 shrink-0 items-center justify-center ${projectStatus.colorClass}`}
               >
                 <span className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-hover/project-header:opacity-0">
                   <span
@@ -1550,15 +1565,19 @@ export default function Sidebar() {
               </span>
             ) : (
               <ChevronRightIcon
-                className={`-ml-0.5 size-3.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 ${
+                className={`-ml-0.5 mt-0.5 size-3.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 ${
                   project.expanded ? "rotate-90" : ""
                 }`}
               />
             )}
-            <ProjectFavicon cwd={project.cwd} />
-            <span className="flex-1 truncate text-xs font-medium text-foreground/90">
-              {project.name}
-            </span>
+            <ProjectFavicon cwd={project.cwd} className="mt-0.5" />
+            <SidebarPongLabel
+              className="flex-1 text-xs font-medium text-foreground/90"
+              font={SIDEBAR_PROJECT_TITLE_FONT}
+              lineHeight={SIDEBAR_TEXT_LINE_HEIGHT}
+              minHeight={SIDEBAR_TEXT_LINE_HEIGHT}
+              text={project.name}
+            />
           </SidebarMenuButton>
           <Tooltip>
             <TooltipTrigger
@@ -1868,180 +1887,186 @@ export default function Sidebar() {
         <SettingsSidebarNav pathname={pathname} />
       ) : (
         <>
-          <SidebarContent className="gap-0">
-            {showArm64IntelBuildWarning && arm64IntelBuildWarningDescription ? (
-              <SidebarGroup className="px-2 pt-2 pb-0">
-                <Alert variant="warning" className="rounded-2xl border-warning/40 bg-warning/8">
-                  <TriangleAlertIcon />
-                  <AlertTitle>Intel build on Apple Silicon</AlertTitle>
-                  <AlertDescription>{arm64IntelBuildWarningDescription}</AlertDescription>
-                  {desktopUpdateButtonAction !== "none" ? (
-                    <AlertAction>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        disabled={desktopUpdateButtonDisabled}
-                        onClick={handleDesktopUpdateButtonClick}
-                      >
-                        {desktopUpdateButtonAction === "download"
-                          ? "Download ARM build"
-                          : "Install ARM build"}
-                      </Button>
-                    </AlertAction>
-                  ) : null}
-                </Alert>
-              </SidebarGroup>
-            ) : null}
-            <SidebarGroup className="px-2 py-2">
-              <div className="mb-1 flex items-center justify-between pl-2 pr-1.5">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60">
-                  Projects
-                </span>
-                <div className="flex items-center gap-1">
-                  <ProjectSortMenu
-                    projectSortOrder={appSettings.sidebarProjectSortOrder}
-                    threadSortOrder={appSettings.sidebarThreadSortOrder}
-                    onProjectSortOrderChange={(sortOrder) => {
-                      updateSettings({ sidebarProjectSortOrder: sortOrder });
-                    }}
-                    onThreadSortOrderChange={(sortOrder) => {
-                      updateSettings({ sidebarThreadSortOrder: sortOrder });
-                    }}
-                  />
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <button
-                          type="button"
-                          aria-label={
-                            shouldShowProjectPathEntry ? "Cancel add project" : "Add project"
-                          }
-                          aria-pressed={shouldShowProjectPathEntry}
-                          className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
-                          onClick={handleStartAddProject}
-                        />
-                      }
-                    >
-                      <PlusIcon
-                        className={`size-3.5 transition-transform duration-150 ${
-                          shouldShowProjectPathEntry ? "rotate-45" : "rotate-0"
-                        }`}
-                      />
-                    </TooltipTrigger>
-                    <TooltipPopup side="right">
-                      {shouldShowProjectPathEntry ? "Cancel add project" : "Add project"}
-                    </TooltipPopup>
-                  </Tooltip>
-                </div>
-              </div>
-
-              {shouldShowProjectPathEntry && (
-                <div className="mb-2 px-1">
-                  {isElectron && (
-                    <button
-                      type="button"
-                      className="mb-1.5 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary py-1.5 text-xs text-foreground/80 transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
-                      onClick={() => void handlePickFolder()}
-                      disabled={isPickingFolder || isAddingProject}
-                    >
-                      <FolderIcon className="size-3.5" />
-                      {isPickingFolder ? "Picking folder..." : "Browse for folder"}
-                    </button>
-                  )}
-                  <div className="flex gap-1.5">
-                    <input
-                      ref={addProjectInputRef}
-                      className={`min-w-0 flex-1 rounded-md border bg-secondary px-2 py-1 font-mono text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none ${
-                        addProjectError
-                          ? "border-red-500/70 focus:border-red-500"
-                          : "border-border focus:border-ring"
-                      }`}
-                      placeholder="/path/to/project"
-                      value={newCwd}
-                      onChange={(event) => {
-                        setNewCwd(event.target.value);
-                        setAddProjectError(null);
+          <SidebarPongViewport>
+            <SidebarContent className="gap-0">
+              {showArm64IntelBuildWarning && arm64IntelBuildWarningDescription ? (
+                <SidebarGroup className="px-2 pt-2 pb-0">
+                  <Alert variant="warning" className="rounded-2xl border-warning/40 bg-warning/8">
+                    <TriangleAlertIcon />
+                    <AlertTitle>Intel build on Apple Silicon</AlertTitle>
+                    <AlertDescription>{arm64IntelBuildWarningDescription}</AlertDescription>
+                    {desktopUpdateButtonAction !== "none" ? (
+                      <AlertAction>
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={desktopUpdateButtonDisabled}
+                          onClick={handleDesktopUpdateButtonClick}
+                        >
+                          {desktopUpdateButtonAction === "download"
+                            ? "Download ARM build"
+                            : "Install ARM build"}
+                        </Button>
+                      </AlertAction>
+                    ) : null}
+                  </Alert>
+                </SidebarGroup>
+              ) : null}
+              <SidebarGroup className="px-2 py-2">
+                <div className="mb-1 flex items-center justify-between pl-2 pr-1.5">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60">
+                    Projects
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <ProjectSortMenu
+                      projectSortOrder={appSettings.sidebarProjectSortOrder}
+                      threadSortOrder={appSettings.sidebarThreadSortOrder}
+                      onProjectSortOrderChange={(sortOrder) => {
+                        updateSettings({ sidebarProjectSortOrder: sortOrder });
                       }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") handleAddProject();
-                        if (event.key === "Escape") {
+                      onThreadSortOrderChange={(sortOrder) => {
+                        updateSettings({ sidebarThreadSortOrder: sortOrder });
+                      }}
+                    />
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-label={
+                              shouldShowProjectPathEntry ? "Cancel add project" : "Add project"
+                            }
+                            aria-pressed={shouldShowProjectPathEntry}
+                            className="inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
+                            onClick={handleStartAddProject}
+                          />
+                        }
+                      >
+                        <PlusIcon
+                          className={`size-3.5 transition-transform duration-150 ${
+                            shouldShowProjectPathEntry ? "rotate-45" : "rotate-0"
+                          }`}
+                        />
+                      </TooltipTrigger>
+                      <TooltipPopup side="right">
+                        {shouldShowProjectPathEntry ? "Cancel add project" : "Add project"}
+                      </TooltipPopup>
+                    </Tooltip>
+                  </div>
+                </div>
+
+                {shouldShowProjectPathEntry && (
+                  <div className="mb-2 px-1">
+                    {isElectron && (
+                      <button
+                        type="button"
+                        className="mb-1.5 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary py-1.5 text-xs text-foreground/80 transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                        onClick={() => void handlePickFolder()}
+                        disabled={isPickingFolder || isAddingProject}
+                      >
+                        <FolderIcon className="size-3.5" />
+                        {isPickingFolder ? "Picking folder..." : "Browse for folder"}
+                      </button>
+                    )}
+                    <div className="flex gap-1.5">
+                      <input
+                        ref={addProjectInputRef}
+                        className={`min-w-0 flex-1 rounded-md border bg-secondary px-2 py-1 font-mono text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none ${
+                          addProjectError
+                            ? "border-red-500/70 focus:border-red-500"
+                            : "border-border focus:border-ring"
+                        }`}
+                        placeholder="/path/to/project"
+                        value={newCwd}
+                        onChange={(event) => {
+                          setNewCwd(event.target.value);
+                          setAddProjectError(null);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") handleAddProject();
+                          if (event.key === "Escape") {
+                            setAddingProject(false);
+                            setAddProjectError(null);
+                          }
+                        }}
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:opacity-60"
+                        onClick={handleAddProject}
+                        disabled={!canAddProject}
+                      >
+                        {isAddingProject ? "Adding..." : "Add"}
+                      </button>
+                    </div>
+                    {addProjectError && (
+                      <p className="mt-1 px-0.5 text-[11px] leading-tight text-red-400">
+                        {addProjectError}
+                      </p>
+                    )}
+                    <div className="mt-1.5 px-0.5">
+                      <button
+                        type="button"
+                        className="text-[11px] text-muted-foreground/50 transition-colors hover:text-muted-foreground"
+                        onClick={() => {
                           setAddingProject(false);
                           setAddProjectError(null);
-                        }
-                      }}
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:opacity-60"
-                      onClick={handleAddProject}
-                      disabled={!canAddProject}
-                    >
-                      {isAddingProject ? "Adding..." : "Add"}
-                    </button>
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
-                  {addProjectError && (
-                    <p className="mt-1 px-0.5 text-[11px] leading-tight text-red-400">
-                      {addProjectError}
-                    </p>
-                  )}
-                  <div className="mt-1.5 px-0.5">
-                    <button
-                      type="button"
-                      className="text-[11px] text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-                      onClick={() => {
-                        setAddingProject(false);
-                        setAddProjectError(null);
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
 
-              {isManualProjectSorting ? (
-                <DndContext
-                  sensors={projectDnDSensors}
-                  collisionDetection={projectCollisionDetection}
-                  modifiers={[restrictToVerticalAxis, restrictToFirstScrollableAncestor]}
-                  onDragStart={handleProjectDragStart}
-                  onDragEnd={handleProjectDragEnd}
-                  onDragCancel={handleProjectDragCancel}
-                >
-                  <SidebarMenu>
-                    <SortableContext
-                      items={renderedProjects.map((renderedProject) => renderedProject.project.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {renderedProjects.map((renderedProject) => (
-                        <SortableProjectItem
-                          key={renderedProject.project.id}
-                          projectId={renderedProject.project.id}
-                        >
-                          {(dragHandleProps) => renderProjectItem(renderedProject, dragHandleProps)}
-                        </SortableProjectItem>
-                      ))}
-                    </SortableContext>
+                {isManualProjectSorting ? (
+                  <DndContext
+                    sensors={projectDnDSensors}
+                    collisionDetection={projectCollisionDetection}
+                    modifiers={[restrictToVerticalAxis, restrictToFirstScrollableAncestor]}
+                    onDragStart={handleProjectDragStart}
+                    onDragEnd={handleProjectDragEnd}
+                    onDragCancel={handleProjectDragCancel}
+                  >
+                    <SidebarMenu>
+                      <SortableContext
+                        items={renderedProjects.map(
+                          (renderedProject) => renderedProject.project.id,
+                        )}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {renderedProjects.map((renderedProject) => (
+                          <SortableProjectItem
+                            key={renderedProject.project.id}
+                            projectId={renderedProject.project.id}
+                          >
+                            {(dragHandleProps) =>
+                              renderProjectItem(renderedProject, dragHandleProps)
+                            }
+                          </SortableProjectItem>
+                        ))}
+                      </SortableContext>
+                    </SidebarMenu>
+                  </DndContext>
+                ) : (
+                  <SidebarMenu ref={attachProjectListAutoAnimateRef}>
+                    {renderedProjects.map((renderedProject) => (
+                      <SidebarMenuItem key={renderedProject.project.id} className="rounded-md">
+                        {renderProjectItem(renderedProject, null)}
+                      </SidebarMenuItem>
+                    ))}
                   </SidebarMenu>
-                </DndContext>
-              ) : (
-                <SidebarMenu ref={attachProjectListAutoAnimateRef}>
-                  {renderedProjects.map((renderedProject) => (
-                    <SidebarMenuItem key={renderedProject.project.id} className="rounded-md">
-                      {renderProjectItem(renderedProject, null)}
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              )}
+                )}
 
-              {projects.length === 0 && !shouldShowProjectPathEntry && (
-                <div className="px-2 pt-4 text-center text-xs text-muted-foreground/60">
-                  No projects yet
-                </div>
-              )}
-            </SidebarGroup>
-          </SidebarContent>
+                {projects.length === 0 && !shouldShowProjectPathEntry && (
+                  <div className="px-2 pt-4 text-center text-xs text-muted-foreground/60">
+                    No projects yet
+                  </div>
+                )}
+              </SidebarGroup>
+            </SidebarContent>
+          </SidebarPongViewport>
 
           <SidebarSeparator />
           <SidebarFooter className="p-2">
